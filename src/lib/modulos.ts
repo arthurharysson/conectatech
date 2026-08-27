@@ -19,7 +19,7 @@ export const modulos: Modulo[] = [
     titulo: 'Introdução à Informática',
     descricao:
       'Conheça a história dos computadores, os tipos existentes e como a tecnologia evoluiu ao longo dos anos.',
-    videoUrl: 'https://www.youtube.com/embed/cMz_HxGPTEE',
+    videoUrl: 'https://www.youtube.com/embed/YLBSMJ13ZqI',
     fotos: ['/fotos/modulo1-historia.jpg', '/fotos/modulo1-tipos.jpg'],
     quiz: [
       {
@@ -64,7 +64,7 @@ export const modulos: Modulo[] = [
     titulo: 'Processador (CPU)',
     descricao:
       'Entenda o que é o processador, como ele funciona, os principais modelos e as gerações de CPUs.',
-    videoUrl: 'https://www.youtube.com/embed/Fo7PxD2plqQ',
+    videoUrl: 'https://www.youtube.com/embed/0TV0uB0gQwQ',
     fotos: ['/fotos/modulo2-cpu.jpg', '/fotos/modulo2-socket.jpg'],
     quiz: [
       {
@@ -119,7 +119,7 @@ export const modulos: Modulo[] = [
     titulo: 'Memória RAM e Armazenamento',
     descricao:
       'Aprenda a diferença entre RAM, HD e SSD, e como escolher a capacidade certa para seu uso.',
-    videoUrl: 'https://www.youtube.com/embed/p3pEW9nHpSA',
+    videoUrl: 'https://www.youtube.com/embed/vMNb-QGdQ9g',
     fotos: ['/fotos/modulo3-ram.jpg', '/fotos/modulo3-ssd-hd.jpg'],
     quiz: [
       {
@@ -179,7 +179,7 @@ export const modulos: Modulo[] = [
     titulo: 'Placa-mãe e Conectores',
     descricao:
       'Conheça a placa-mãe, seus slots, portas, chipset e como o BIOS controla o hardware.',
-    videoUrl: 'https://www.youtube.com/embed/9f5I_SdxmwQ',
+    videoUrl: 'https://www.youtube.com/embed/1BGfTS1L2vk',
     fotos: ['/fotos/modulo4-placa-mae.jpg', '/fotos/modulo4-conectores.jpg'],
     quiz: [
       {
@@ -239,7 +239,7 @@ export const modulos: Modulo[] = [
     titulo: 'Placa de Vídeo (GPU) e Periféricos',
     descricao:
       'Descubra como funciona a GPU, o papel do monitor e dos periféricos essenciais como teclado e mouse.',
-    videoUrl: 'https://www.youtube.com/embed/1kypaBjJ-pg',
+    videoUrl: 'https://www.youtube.com/embed/n_3giDdhmLU',
     fotos: ['/fotos/modulo5-gpu.jpg', '/fotos/modulo5-perifericos.jpg'],
     quiz: [
       {
@@ -248,7 +248,7 @@ export const modulos: Modulo[] = [
           'Processa e renderiza imagens para exibição no monitor',
           'Armazena jogos e programas',
           'Conecta a internet ao computador',
-          'Controla o volume do computador',
+          'Controlar o volume do computador',
         ],
         correta: 0,
       },
@@ -294,7 +294,7 @@ export const modulos: Modulo[] = [
     titulo: 'Manutenção Preventiva',
     descricao:
       'Aprenda a manter seu computador funcionando bem com limpeza, cuidados e como identificar problemas comuns.',
-    videoUrl: 'https://www.youtube.com/embed/GFbhFD5cTmU',
+    videoUrl: 'https://www.youtube.com/embed/Hs15gJiPW8Q',
     fotos: ['/fotos/modulo6-limpeza.jpg', '/fotos/modulo6-cuidados.jpg'],
     quiz: [
       {

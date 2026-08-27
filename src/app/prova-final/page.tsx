@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { questoesProvaFinal } from '@/lib/modulos'
@@ -27,6 +27,7 @@ export default function ProvaFinalPage() {
   } | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [questaoAtual, setQuestaoAtual] = useState(0)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     const dados = localStorage.getItem('conectatech_usuario')
@@ -37,8 +38,40 @@ export default function ProvaFinalPage() {
     setUsuario(JSON.parse(dados))
   }, [router])
 
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
+  function selecionarOpcao(indiceQuestao: number, indiceOpcao: number) {
+    setRespostas((prev) => ({ ...prev, [indiceQuestao]: indiceOpcao }))
+    
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
+
+    if (indiceQuestao < questoesProvaFinal.length - 1) {
+      timeoutRef.current = setTimeout(() => {
+        setQuestaoAtual((prev) => Math.min(questoesProvaFinal.length - 1, prev + 1))
+      }, 300)
+    }
+  }
+
+  function mudarQuestao(novoIndice: number) {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
+    setQuestaoAtual(Math.max(0, Math.min(questoesProvaFinal.length - 1, novoIndice)))
+  }
+
   async function handleEnviarProva() {
     if (!usuario) return
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
     setEnviando(true)
 
     const acertos = questoesProvaFinal.reduce((total, questao, index) => {
@@ -84,6 +117,7 @@ export default function ProvaFinalPage() {
 
   const todasRespondidas = questoesProvaFinal.every((_, index) => respostas[index] !== undefined)
   const respondidas = Object.keys(respostas).length
+  const questaoSegura = questoesProvaFinal[Math.min(questaoAtual, questoesProvaFinal.length - 1)] ?? questoesProvaFinal[0]
 
   if (!usuario) {
     return (
@@ -163,7 +197,10 @@ export default function ProvaFinalPage() {
 
             <button
               id="btn-iniciar-prova"
-              onClick={() => setEtapa('prova')}
+              onClick={() => {
+                setQuestaoAtual(0)
+                setEtapa('prova')
+              }}
               className="px-12 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-bold text-lg rounded-xl hover:from-yellow-400 hover:to-orange-400 transition-all duration-300 transform hover:scale-[1.02] shadow-lg shadow-yellow-500/25"
             >
               ✍️ Iniciar Prova
@@ -179,7 +216,7 @@ export default function ProvaFinalPage() {
               {questoesProvaFinal.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => setQuestaoAtual(i)}
+                  onClick={() => mudarQuestao(i)}
                   className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
                     questaoAtual === i
                       ? 'bg-sky-500 text-white'
@@ -201,20 +238,14 @@ export default function ProvaFinalPage() {
                 </span>
               </div>
               <h3 className="text-white text-lg font-semibold mb-5 leading-relaxed">
-                {questoesProvaFinal[questaoAtual].pergunta}
+                {questaoSegura.pergunta}
               </h3>
               <div className="space-y-3">
-                {questoesProvaFinal[questaoAtual].alternativas.map((alt, aIndex) => (
+                {questaoSegura.alternativas.map((alt, aIndex) => (
                   <button
                     key={aIndex}
                     id={`prova-questao-${questaoAtual + 1}-opcao-${aIndex + 1}`}
-                    onClick={() => {
-                      setRespostas((prev) => ({ ...prev, [questaoAtual]: aIndex }))
-                      // Avançar para próxima questão automaticamente
-                      if (questaoAtual < questoesProvaFinal.length - 1) {
-                        setTimeout(() => setQuestaoAtual((prev) => prev + 1), 300)
-                      }
-                    }}
+                    onClick={() => selecionarOpcao(questaoAtual, aIndex)}
                     className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 ${
                       respostas[questaoAtual] === aIndex
                         ? 'border-sky-500 bg-sky-500/20 text-white'
@@ -231,7 +262,7 @@ export default function ProvaFinalPage() {
             {/* Navegação entre questões */}
             <div className="flex items-center justify-between gap-4">
               <button
-                onClick={() => setQuestaoAtual((prev) => Math.max(0, prev - 1))}
+                onClick={() => mudarQuestao(questaoAtual - 1)}
                 disabled={questaoAtual === 0}
                 className="px-6 py-3 border border-slate-700 text-slate-300 rounded-xl hover:border-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
@@ -240,7 +271,7 @@ export default function ProvaFinalPage() {
 
               {questaoAtual < questoesProvaFinal.length - 1 ? (
                 <button
-                  onClick={() => setQuestaoAtual((prev) => prev + 1)}
+                  onClick={() => mudarQuestao(questaoAtual + 1)}
                   className="px-6 py-3 border border-slate-700 text-slate-300 rounded-xl hover:border-sky-500 hover:text-sky-400 transition-colors"
                 >
                   Próxima →

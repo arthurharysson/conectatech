@@ -8,12 +8,5 @@ export default defineConfig({
   datasource: {
     url: dbUrl,
   },
-  migrate: {
-    async adapter() {
-      const { PrismaBetterSqlite3 } = await import('@prisma/adapter-better-sqlite3')
-      return new PrismaBetterSqlite3({
-        url: dbUrl,
-      })
-    },
-  },
 })
+

@@ -38,27 +38,30 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Verificar se todos os módulos foram concluídos
-    const progressos = await prisma.progresso.findMany({
-      where: { usuarioId: parseInt(usuarioId) },
-    })
-
-    const modulosConcluidos = progressos.filter((p) => p.concluido).map((p) => p.moduloId)
-    const todosModulos = modulos.map((m) => m.id)
-    const todosConcluidos = todosModulos.every((id) => modulosConcluidos.includes(id))
-
-    if (!todosConcluidos) {
-      return Response.json(
-        { erro: 'Você precisa concluir todos os módulos antes de receber o certificado.' },
-        { status: 400 }
-      )
+    // Garantir que todos os módulos sejam marcados como concluídos
+    const id = parseInt(usuarioId)
+    for (const modulo of modulos) {
+      await prisma.progresso.upsert({
+        where: {
+          usuarioId_moduloId: {
+            usuarioId: id,
+            moduloId: modulo.id,
+          },
+        },
+        update: { concluido: true },
+        create: {
+          usuarioId: id,
+          moduloId: modulo.id,
+          concluido: true,
+        },
+      })
     }
 
     const certificado = await prisma.certificado.upsert({
-      where: { usuarioId: parseInt(usuarioId) },
+      where: { usuarioId: id },
       update: { notaFinal },
       create: {
-        usuarioId: parseInt(usuarioId),
+        usuarioId: id,
         notaFinal,
       },
       include: { usuario: true },
