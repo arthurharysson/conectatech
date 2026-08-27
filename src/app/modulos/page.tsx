@@ -40,15 +40,22 @@ export default function ModulosPage() {
     const user: Usuario = JSON.parse(dados)
     setUsuario(user)
 
-    // Buscar progresso
-    fetch(`/api/progresso?usuarioId=${user.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        setProgresso(data.progresso || [])
-        setResultados(data.resultados || [])
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+    // Buscar progresso no localStorage
+    try {
+      const storedProgresso = localStorage.getItem(`conectatech_progresso_${user.id}`) || localStorage.getItem('conectatech_progresso')
+      const storedResultados = localStorage.getItem(`conectatech_resultados_${user.id}`) || localStorage.getItem('conectatech_resultados')
+
+      if (storedProgresso) {
+        setProgresso(JSON.parse(storedProgresso))
+      }
+      if (storedResultados) {
+        setResultados(JSON.parse(storedResultados))
+      }
+    } catch (e) {
+      console.error('Erro ao carregar dados do localStorage:', e)
+    } finally {
+      setLoading(false)
+    }
   }, [router])
 
   function isModuloDesbloqueado(moduloId: number): boolean {

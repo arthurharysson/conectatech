@@ -58,22 +58,42 @@ export default function ModuloPage(props: PageProps<'/modulos/[id]'>) {
       return respostas[index] === questao.correta ? total + 1 : total
     }, 0)
 
+    const passou = acertos / modulo.quiz.length >= 0.6
+
     try {
-      const res = await fetch('/api/quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          usuarioId: usuario.id,
-          moduloId: modulo.id,
-          acertos,
-          total: modulo.quiz.length,
-        }),
-      })
-      const data = await res.json()
-      setResultado({ acertos, total: modulo.quiz.length, passou: data.passou })
+      const userKey = usuario.id
+
+      // 1. Salvar progresso no localStorage
+      let progressoList = []
+      try {
+        const stored = localStorage.getItem(`conectatech_progresso_${userKey}`) || localStorage.getItem('conectatech_progresso')
+        if (stored) progressoList = JSON.parse(stored)
+      } catch {}
+
+      // Atualiza ou insere o status do módulo
+      progressoList = progressoList.filter((p: { moduloId: number }) => p.moduloId !== modulo.id)
+      progressoList.push({ moduloId: modulo.id, concluido: passou })
+      localStorage.setItem(`conectatech_progresso_${userKey}`, JSON.stringify(progressoList))
+      localStorage.setItem('conectatech_progresso', JSON.stringify(progressoList))
+
+      // 2. Salvar resultados do quiz no localStorage
+      let resultadosList = []
+      try {
+        const storedRes = localStorage.getItem(`conectatech_resultados_${userKey}`) || localStorage.getItem('conectatech_resultados')
+        if (storedRes) resultadosList = JSON.parse(storedRes)
+      } catch {}
+
+      resultadosList = resultadosList.filter((r: { moduloId: number }) => r.moduloId !== modulo.id)
+      resultadosList.push({ moduloId: modulo.id, acertos, total: modulo.quiz.length })
+      localStorage.setItem(`conectatech_resultados_${userKey}`, JSON.stringify(resultadosList))
+      localStorage.setItem('conectatech_resultados', JSON.stringify(resultadosList))
+
+      setResultado({ acertos, total: modulo.quiz.length, passou })
       setEtapa('resultado')
-    } catch {
-      alert('Erro ao enviar respostas. Tente novamente.')
+    } catch (e) {
+      console.error('Erro ao salvar quiz:', e)
+      setResultado({ acertos, total: modulo.quiz.length, passou })
+      setEtapa('resultado')
     } finally {
       setEnviando(false)
     }

@@ -1,4 +1,3 @@
-import { prisma } from '@/lib/prisma'
 import { NextRequest } from 'next/server'
 
 export async function POST(request: NextRequest) {
@@ -14,24 +13,19 @@ export async function POST(request: NextRequest) {
       return Response.json({ erro: 'Nome deve ter pelo menos 3 caracteres.' }, { status: 400 })
     }
 
-    // Verificar se já existe usuário com esse email
-    let usuario = await prisma.usuario.findUnique({
-      where: { email: email.toLowerCase().trim() },
-    })
+    const nomeFormatado = nome.trim()
+    const emailFormatado = email.toLowerCase().trim()
 
-    if (!usuario) {
-      // Criar novo usuário
-      usuario = await prisma.usuario.create({
-        data: {
-          nome: nome.trim(),
-          email: email.toLowerCase().trim(),
-        },
-      })
+    const usuario = {
+      id: Math.floor(100000 + Math.random() * 900000),
+      nome: nomeFormatado,
+      email: emailFormatado,
+      createdAt: new Date().toISOString(),
     }
 
     return Response.json({ usuario })
   } catch (error) {
-    console.error('Erro ao criar usuário:', error)
+    console.error('Erro na rota usuario:', error)
     return Response.json({ erro: 'Erro interno do servidor.' }, { status: 500 })
   }
 }

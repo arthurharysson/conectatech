@@ -16,28 +16,30 @@ export default function Home() {
     setLoading(true)
     setErro('')
 
-    try {
-      const res = await fetch('/api/usuario', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email }),
-      })
+    const nomeFormatado = nome.trim()
+    const emailFormatado = email.toLowerCase().trim()
 
-      const data = await res.json()
-
-      if (!res.ok) {
-        setErro(data.erro || 'Erro ao cadastrar. Tente novamente.')
-        setLoading(false)
-        return
-      }
-
-      // Salvar usuário no localStorage
-      localStorage.setItem('conectatech_usuario', JSON.stringify(data.usuario))
-      router.push('/modulos')
-    } catch {
-      setErro('Erro de conexão. Verifique sua internet.')
+    if (!nomeFormatado || !emailFormatado) {
+      setErro('Por favor, preencha o nome e o e-mail.')
       setLoading(false)
+      return
     }
+
+    if (nomeFormatado.length < 3) {
+      setErro('Nome deve ter pelo menos 3 caracteres.')
+      setLoading(false)
+      return
+    }
+
+    const usuario = {
+      id: Math.floor(100000 + Math.random() * 900000),
+      nome: nomeFormatado,
+      email: emailFormatado,
+    }
+
+    // Salvar usuário no localStorage
+    localStorage.setItem('conectatech_usuario', JSON.stringify(usuario))
+    router.push('/modulos')
   }
 
   return (

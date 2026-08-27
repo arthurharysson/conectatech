@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { questoesProvaFinal } from '@/lib/modulos'
+import { questoesProvaFinal, modulos } from '@/lib/modulos'
 
 type Usuario = {
   id: number
@@ -79,40 +79,44 @@ export default function ProvaFinalPage() {
     }, 0)
 
     const nota = (acertos / questoesProvaFinal.length) * 100
+    const passou = nota >= 60
 
-    try {
-      // Tentar gerar certificado
-      const res = await fetch('/api/certificado', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          usuarioId: usuario.id,
-          acertos,
-          total: questoesProvaFinal.length,
-        }),
-      })
+    if (passou) {
+      const certId = usuario.id || Math.floor(100000 + Math.random() * 900000)
+      const novoCertificado = {
+        id: certId,
+        notaFinal: nota,
+        emitidoEm: new Date().toISOString(),
+        usuario: usuario,
+      }
 
-      const data = await res.json()
+      // Salvar certificado no localStorage
+      localStorage.setItem(`conectatech_certificado_${usuario.id}`, JSON.stringify(novoCertificado))
+      localStorage.setItem('conectatech_certificado', JSON.stringify(novoCertificado))
+
+      // Garantir que todos os 6 módulos fiquem como concluídos
+      const todosConcluidos = modulos.map((m) => ({ moduloId: m.id, concluido: true }))
+      localStorage.setItem(`conectatech_progresso_${usuario.id}`, JSON.stringify(todosConcluidos))
+      localStorage.setItem('conectatech_progresso', JSON.stringify(todosConcluidos))
 
       setResultado({
         acertos,
         total: questoesProvaFinal.length,
         nota,
-        passou: nota >= 60,
-        certificado: data.certificado,
+        passou: true,
+        certificado: { id: certId },
       })
-      setEtapa('resultado')
-    } catch {
+    } else {
       setResultado({
         acertos,
         total: questoesProvaFinal.length,
         nota,
-        passou: nota >= 60,
+        passou: false,
       })
-      setEtapa('resultado')
-    } finally {
-      setEnviando(false)
     }
+
+    setEtapa('resultado')
+    setEnviando(false)
   }
 
   const todasRespondidas = questoesProvaFinal.every((_, index) => respostas[index] !== undefined)

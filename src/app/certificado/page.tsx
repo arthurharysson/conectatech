@@ -33,20 +33,22 @@ export default function CertificadoPage() {
     const user: Usuario = JSON.parse(dados)
     setUsuario(user)
 
-    fetch(`/api/certificado?usuarioId=${user.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.certificado) {
-          setCertificado(data.certificado)
-        } else {
-          setNaoEncontrado(true)
-        }
-        setLoading(false)
-      })
-      .catch(() => {
+    try {
+      const certData =
+        localStorage.getItem(`conectatech_certificado_${user.id}`) ||
+        localStorage.getItem('conectatech_certificado')
+
+      if (certData) {
+        const parsed = JSON.parse(certData)
+        setCertificado(parsed)
+      } else {
         setNaoEncontrado(true)
-        setLoading(false)
-      })
+      }
+    } catch {
+      setNaoEncontrado(true)
+    } finally {
+      setLoading(false)
+    }
   }, [router])
 
   function handleImprimir() {
